@@ -177,6 +177,21 @@ describe("env vars override the file", () => {
     expect(loadConfig({ ...env, CLIPY_TRANSCRIBE: "none" }).transcription).toEqual({ kind: "none" });
   });
 
+  // Added for hiring task W07.
+  it("names the unsupported base URL setting without exposing its API key", () => {
+    const apiKey = "dg-env-secret";
+    const error = errorOf(() =>
+      loadConfig({
+        ...env,
+        CLIPY_TRANSCRIBE: "deepgram",
+        CLIPY_TRANSCRIBE_BASE_URL: "https://example.com",
+        CLIPY_TRANSCRIBE_API_KEY: apiKey,
+      }),
+    );
+    expect(error.message).toContain("CLIPY_TRANSCRIBE_BASE_URL");
+    expect(error.message).not.toContain(apiKey);
+  });
+
   it("rejects unknown names in env vars", () => {
     expect(errorOf(() => loadConfig({ ...env, CLIPY_MODEL_PROVIDER: "anthropic" })).message).toMatch(
       /CLIPY_MODEL_PROVIDER must be one of openrouter, openai/,
